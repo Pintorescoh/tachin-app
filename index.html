@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Basurero Inteligente</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #0b1416;
+    --card: #13221f;
+    --line: #22352f;
+    --text: #e8f1ee;
+    --muted: #8fa8a0;
+    --accent: #14b8a6;
+    --accent-dark: #0f766e;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { min-height: 100vh; padding: 16px 16px 32px; max-width: 480px; margin: 0 auto; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  header h1 { font-size: 1.2rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .pill { font-size: .8rem; padding: 4px 10px; border-radius: 999px; background: #2a1d1d; color: #fca5a5; white-space: nowrap; }
+  .pill.on { background: #123b35; color: #5eead4; }
+
+  button { font: inherit; border: 0; border-radius: 14px; padding: 14px 16px; font-weight: 600;
+    cursor: pointer; transition: transform .08s, opacity .2s; }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .35; cursor: not-allowed; }
+  .btn-main { width: 100%; background: var(--accent); color: #042f2b; font-size: 1.05rem; }
+  .btn-main.off { background: #2b3a36; color: var(--text); }
+  .btn-open { background: var(--accent); color: #042f2b; }
+  .btn-close { background: #2b3a36; color: var(--text); }
+  .btn-reset { background: transparent; color: var(--accent); border: 1px solid var(--accent-dark); width: 100%; }
+
+  .alert { display: none; margin-top: 14px; padding: 14px 16px; border-radius: 14px;
+    background: #3b1212; border: 1px solid var(--danger); color: #fecaca; font-weight: 600;
+    animation: pulse 1.4s infinite; }
+  .alert.show { display: block; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(239,68,68,.15); } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-top: 14px; }
+  .card h2 { margin: 0 0 12px; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+
+  .lid { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .lid-icon { width: 56px; height: 56px; flex: none; }
+  .lid-icon .tapa { transform-origin: 8px 18px; transition: transform .4s; }
+  .lid-icon.abierta .tapa { transform: rotate(-35deg); }
+  .lid-state { font-size: 1.4rem; font-weight: 700; }
+  .lid-mode { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .score-wrap { position: relative; text-align: center; padding: 6px 0 14px; }
+  .score { font-size: 5rem; font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .score.bump { animation: bump .35s; }
+  @keyframes bump { 40% { transform: scale(1.25); } }
+  .plus { position: absolute; left: 50%; top: 10px; font-size: 1.6rem; font-weight: 800; color: #5eead4;
+    pointer-events: none; animation: rise .9s forwards; }
+  @keyframes rise { from { opacity: 1; transform: translate(30px, 0); } to { opacity: 0; transform: translate(30px, -50px); } }
+  .score-label { color: var(--muted); margin-top: 6px; }
+  .record { display: flex; justify-content: space-between; color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
+  .record b { color: var(--warn); }
+  .msg { text-align: center; color: var(--warn); font-weight: 700; min-height: 1.3em; margin-bottom: 8px; }
+
+  .note { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 18px; line-height: 1.4; }
+  .unsupported { display: none; background: #3a2a0c; border: 1px solid var(--warn); color: #fde68a;
+    padding: 12px 14px; border-radius: 14px; margin-bottom: 14px; font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🗑️ Basurero Inteligente</h1>
+  <span id="pill" class="pill">Desconectado</span>
+</header>
+
+<div id="unsupported" class="unsupported">
+  Este navegador no soporta Bluetooth. Abre la app en <b>Chrome</b> (Android o computador).
+  En iPhone no funciona.
+</div>
+
+<button id="btnConectar" class="btn-main">Conectar basurero</button>
+
+<div id="alerta" class="alert">⚠️ ¡Basurero lleno! Vacíalo para poder cerrar la tapa.</div>
+
+<section class="card">
+  <h2>Tapa</h2>
+  <div class="lid">
+    <svg id="lidIcon" class="lid-icon" viewBox="0 0 56 56" aria-hidden="true">
+      <g fill="none" stroke="#5eead4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 22 L17 48 H39 L42 22 Z"/>
+        <path d="M24 28 V42 M32 28 V42"/>
+        <g class="tapa"><path d="M8 18 H48"/><path d="M23 18 V13 H33 V18"/></g>
+      </g>
+    </svg>
+    <div>
+      <div id="tapaEstado" class="lid-state">—</div>
+      <div id="tapaModo" class="lid-mode">Conecta el basurero para ver su estado</div>
+    </div>
+  </div>
+  <div class="row">
+    <button id="btnAbrir" class="btn-open" disabled>Abrir</button>
+    <button id="btnCerrar" class="btn-close" disabled>Cerrar</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Juego · ¡Encesta!</h2>
+  <div class="score-wrap" id="scoreWrap">
+    <div id="score" class="score">0</div>
+    <div class="score-label">encestados</div>
+  </div>
+  <div id="msg" class="msg"></div>
+  <div class="record"><span>Récord</span><b id="record">0</b></div>
+  <button id="btnReset" class="btn-reset" disabled>Nuevo juego</button>
+</section>
+
+<p class="note">
+  Requiere Chrome en Android o en computador, con Bluetooth activado.<br>
+  Las alertas llegan mientras la app está abierta y conectada.
+</p>
+
+<script>
+// UUID definidos en el codigo de la ESP32 (basurero_v3_ble.ino)
+const SERVICE_UUID = 'b45e0001-7a3c-4c2e-9f1d-2a6b8c3e5d10';
+const CMD_UUID     = 'b45e0002-7a3c-4c2e-9f1d-2a6b8c3e5d10';
+const ESTADO_UUID  = 'b45e0003-7a3c-4c2e-9f1d-2a6b8c3e5d10';
+
+const $ = id => document.getElementById(id);
+let device = null, cmdChar = null;
+let estado = { enc: 0, tapa: 0, manual: 0, lleno: 0 };
+let primerEstado = true;
+
+// ---------- Record guardado en el telefono ----------
+function leerRecord() { try { return parseInt(localStorage.getItem('basurero_record')) || 0; } catch (e) { return 0; } }
+function guardarRecord(v) { try { localStorage.setItem('basurero_record', v); } catch (e) {} }
+let record = leerRecord();
+$('record').textContent = record;
+
+// ---------- Compatibilidad ----------
+if (!('bluetooth' in navigator)) {
+  $('unsupported').style.display = 'block';
+  $('btnConectar').disabled = true;
+}
+
+// ---------- Service worker (para instalar la app) ----------
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// ---------- Conexion Bluetooth ----------
+$('btnConectar').addEventListener('click', async () => {
+  if (device && device.gatt.connected) { device.gatt.disconnect(); return; }
+  pedirPermisoNotificaciones();
+  try {
+    $('btnConectar').disabled = true;
+    $('btnConectar').textContent = 'Buscando…';
+    device = await navigator.bluetooth.requestDevice({
+      filters: [{ name: 'Basurero' }, { services: [SERVICE_UUID] }],
+      optionalServices: [SERVICE_UUID]
+    });
+    device.addEventListener('gattserverdisconnected', alDesconectar);
+    $('btnConectar').textContent = 'Conectando…';
+    const server = await device.gatt.connect();
+    const servicio = await server.getPrimaryService(SERVICE_UUID);
+    cmdChar = await servicio.getCharacteristic(CMD_UUID);
+    const estChar = await servicio.getCharacteristic(ESTADO_UUID);
+    estChar.addEventListener('characteristicvaluechanged', e => recibirEstado(e.target.value));
+    await estChar.startNotifications();
+    primerEstado = true;
+    recibirEstado(await estChar.readValue());
+    setConectado(true);
+  } catch (err) {
+    console.error(err);
+    setConectado(false);
+    if (err.name !== 'NotFoundError') alert('No se pudo conectar: ' + err.message);
+  }
+});
+
+function alDesconectar() {
+  cmdChar = null;
+  setConectado(false);
+}
+
+function setConectado(on) {
+  $('pill').textContent = on ? 'Conectado' : 'Desconectado';
+  $('pill').classList.toggle('on', on);
+  $('btnConectar').disabled = !('bluetooth' in navigator);
+  $('btnConectar').textContent = on ? 'Desconectar' : 'Conectar basurero';
+  $('btnConectar').classList.toggle('off', on);
+  $('btnAbrir').disabled = !on;
+  $('btnReset').disabled = !on;
+  $('btnCerrar').disabled = !on || estado.lleno === 1;
+  if (!on) {
+    $('tapaEstado').textContent = '—';
+    $('tapaModo').textContent = 'Conecta el basurero para ver su estado';
+  }
+}
+
+async function enviar(cmd) {
+  if (!cmdChar) return;
+  try {
+    const datos = new TextEncoder().encode(cmd);
+    if (cmdChar.writeValueWithResponse) await cmdChar.writeValueWithResponse(datos);
+    else await cmdChar.writeValue(datos);
+  } catch (err) {
+    console.error(err);
+    alert('No se pudo enviar la orden: ' + err.message);
+  }
+}
+
+$('btnAbrir').addEventListener('click', () => enviar('a'));
+$('btnCerrar').addEventListener('click', () => enviar('c'));
+$('btnReset').addEventListener('click', () => {
+  if (confirm('¿Empezar un nuevo juego? El contador vuelve a 0.')) enviar('r');
+});
+
+// ---------- Estado que envia la ESP32 ----------
+function recibirEstado(dataView) {
+  let nuevo;
+  try { nuevo = JSON.parse(new TextDecoder().decode(dataView)); }
+  catch (e) { return; }
+
+  const anterior = estado;
+  estado = nuevo;
+
+  // Tapa
+  $('tapaEstado').textContent = nuevo.tapa ? 'Abierta' : 'Cerrada';
+  $('lidIcon').classList.toggle('abierta', !!nuevo.tapa);
+  $('tapaModo').textContent = nuevo.lleno ? 'Bloqueada abierta: basurero lleno'
+    : nuevo.manual ? 'Modo manual · se cierra sola en 10 min'
+    : 'Modo automático · sensor de proximidad';
+  $('btnCerrar').disabled = !!nuevo.lleno || !cmdChar;
+
+  // Contador
+  $('score').textContent = nuevo.enc;
+  if (!primerEstado && nuevo.enc > anterior.enc) celebrarEnceste(nuevo.enc);
+  if (nuevo.enc === 0 && anterior.enc > 0) $('msg').textContent = '';
+  if (nuevo.enc > record) {
+    record = nuevo.enc;
+    guardarRecord(record);
+    $('record').textContent = record;
+    if (!primerEstado) $('msg').textContent = '🏆 ¡Nuevo récord!';
+  }
+
+  // Lleno
+  $('alerta').classList.toggle('show', !!nuevo.lleno);
+  if (nuevo.lleno && (!anterior.lleno || primerEstado)) avisarLleno();
+
+  primerEstado = false;
+}
+
+function celebrarEnceste(total) {
+  const s = $('score');
+  s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump');
+  const p = document.createElement('div');
+  p.className = 'plus'; p.textContent = '+1';
+  $('scoreWrap').appendChild(p);
+  setTimeout(() => p.remove(), 900);
+  if (record >= total) $('msg').textContent = '¡Encestado!';
+  if (navigator.vibrate) navigator.vibrate(60);
+  sonido(880, 0.12);
+}
+
+function avisarLleno() {
+  if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
+  sonido(440, 0.4);
+  if ('Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.ready.then(reg =>
+      reg.showNotification('Basurero lleno', {
+        body: 'El basurero está lleno. Vacíalo para poder cerrar la tapa.',
+        icon: 'icon-192.png', tag: 'basurero-lleno'
+      })).catch(() => {});
+  }
+}
+
+function pedirPermisoNotificaciones() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().catch(() => {});
+  }
+}
+
+let audioCtx = null;
+function sonido(freq, dur) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; o.type = 'sine';
+    g.gain.setValueAtTime(0.2, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+</script>
+</body>
+</html>
