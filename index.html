@@ -38,6 +38,13 @@
   .btn-main.off { background: #2b3a36; color: var(--text); }
   .btn-open { background: var(--accent); color: #042f2b; }
   .btn-close { background: #2b3a36; color: var(--text); }
+  .btn-canasta { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px;
+    background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; font-size: 1.1rem;
+    padding: 12px 16px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(249,115,22,.25); }
+  .btn-canasta svg { width: 44px; height: 44px; flex: none; }
+  .btn-canasta.activo { background: #2b3a36; color: #fdba74; box-shadow: none; border: 2px solid #f97316; }
+  .card.jugando { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249,115,22,.15); }
+  .estado-juego { text-align: center; font-size: .85rem; color: #fdba74; margin: -6px 0 10px; min-height: 1.2em; }
   .btn-reset { background: transparent; color: var(--accent); border: 1px solid var(--accent-dark); width: 100%; }
 
   .alert { display: none; margin-top: 14px; padding: 14px 16px; border-radius: 14px;
@@ -111,8 +118,25 @@
   </div>
 </section>
 
-<section class="card">
+<section class="card" id="cardJuego">
   <h2>Juego · ¡Encesta!</h2>
+  <button id="btnCanasta" class="btn-canasta" disabled>
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <!-- tablero -->
+      <rect x="9" y="3" width="30" height="18" rx="2" fill="#fff" stroke="#7c2d12" stroke-width="2"/>
+      <rect x="18" y="9" width="12" height="9" fill="none" stroke="#ea580c" stroke-width="2"/>
+      <!-- aro -->
+      <ellipse cx="24" cy="21" rx="10" ry="2.6" fill="none" stroke="#dc2626" stroke-width="3"/>
+      <!-- malla -->
+      <path d="M14.5 22 L18 34 L22 26 L24 36 L26 26 L30 34 L33.5 22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M17 29 H31" stroke="#fff" stroke-width="1.4"/>
+      <!-- balon -->
+      <circle cx="39" cy="39" r="7" fill="#f97316" stroke="#7c2d12" stroke-width="1.6"/>
+      <path d="M32 39 H46 M39 32 V46 M34 34 Q39 39 34 44 M44 34 Q39 39 44 44" fill="none" stroke="#7c2d12" stroke-width="1.2"/>
+    </svg>
+    <span id="txtCanasta">Iniciar modo canasta</span>
+  </button>
+  <div id="estadoJuego" class="estado-juego"></div>
   <div class="score-wrap" id="scoreWrap">
     <div id="score" class="score">0</div>
     <div class="score-label">encestados</div>
@@ -135,7 +159,7 @@ const ESTADO_UUID  = 'b45e0003-7a3c-4c2e-9f1d-2a6b8c3e5d10';
 
 const $ = id => document.getElementById(id);
 let device = null, cmdChar = null;
-let estado = { enc: 0, tapa: 0, manual: 0, lleno: 0 };
+let estado = { enc: 0, tapa: 0, manual: 0, lleno: 0, juego: 0 };
 let primerEstado = true;
 
 // ---------- Record guardado en el telefono ----------
@@ -195,10 +219,12 @@ function setConectado(on) {
   $('btnConectar').disabled = !('bluetooth' in navigator);
   $('btnConectar').textContent = on ? 'Desconectar' : 'Conectar basurero';
   $('btnConectar').classList.toggle('off', on);
-  $('btnAbrir').disabled = !on;
   $('btnReset').disabled = !on;
-  $('btnCerrar').disabled = !on || estado.lleno === 1;
+  $('btnCanasta').disabled = !on;
+  actualizarBotonesTapa();
   if (!on) {
+    estado.juego = 0;
+    mostrarJuego(false);
     $('tapaEstado').textContent = '—';
     $('tapaModo').textContent = 'Conecta el basurero para ver su estado';
   }
@@ -216,6 +242,21 @@ async function enviar(cmd) {
   }
 }
 
+// Abrir/Cerrar se desactivan durante el modo canasta; Cerrar tambien si esta lleno.
+function actualizarBotonesTapa() {
+  const on = !!cmdChar;
+  $('btnAbrir').disabled = !on || !!estado.juego;
+  $('btnCerrar').disabled = !on || !!estado.juego || !!estado.lleno;
+}
+
+function mostrarJuego(activo) {
+  $('btnCanasta').classList.toggle('activo', activo);
+  $('cardJuego').classList.toggle('jugando', activo);
+  $('txtCanasta').textContent = activo ? 'Terminar modo canasta' : 'Iniciar modo canasta';
+  $('estadoJuego').textContent = activo ? '🏀 Juego en curso · tapa abierta' : '';
+}
+
+$('btnCanasta').addEventListener('click', () => enviar(estado.juego ? 'f' : 'j'));
 $('btnAbrir').addEventListener('click', () => enviar('a'));
 $('btnCerrar').addEventListener('click', () => enviar('c'));
 $('btnReset').addEventListener('click', () => {
@@ -235,9 +276,11 @@ function recibirEstado(dataView) {
   $('tapaEstado').textContent = nuevo.tapa ? 'Abierta' : 'Cerrada';
   $('lidIcon').classList.toggle('abierta', !!nuevo.tapa);
   $('tapaModo').textContent = nuevo.lleno ? 'Bloqueada abierta: basurero lleno'
+    : nuevo.juego ? 'Modo canasta · abierta para jugar'
     : nuevo.manual ? 'Modo manual · se cierra sola en 10 min'
     : 'Modo automático · sensor de proximidad';
-  $('btnCerrar').disabled = !!nuevo.lleno || !cmdChar;
+  actualizarBotonesTapa();
+  mostrarJuego(!!nuevo.juego);
 
   // Contador
   $('score').textContent = nuevo.enc;

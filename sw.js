@@ -1,5 +1,5 @@
 // Service worker: guarda la app para que abra rapido y se pueda instalar.
-const CACHE = 'basurero-v1';
+const CACHE = 'basurero-v2';
 const ARCHIVOS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
