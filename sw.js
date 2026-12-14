@@ -1,5 +1,5 @@
 // Service worker de Tachin: guarda la app para que abra rapido y se pueda instalar.
-const CACHE = 'tachin-v1';
+const CACHE = 'tachin-v2';
 const ARCHIVOS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
