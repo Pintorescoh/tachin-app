@@ -308,7 +308,7 @@ function actualizarBotones() {
   else { b.disabled = false; b.textContent = estado.tapa ? 'Cerrar tapa' : 'Abrir tapa'; }
   $('tapaAyuda').textContent = estado.lleno ? 'Retira la basura y la tapa volverá a funcionar.'
     : estado.juego ? 'Termina el partido para volver al modo automático.'
-    : estado.manual ? 'Abierta a mano: se cierra con el botón o sola en 10 minutos.'
+    : estado.manual ? 'Abierta a mano: se cierra con el botón o sola en 5 minutos.'
     : 'En modo automático se abre sola al acercar la mano.';
   $('modoLibre').disabled = !!estado.juego;
   $('modo60').disabled = !!estado.juego;
