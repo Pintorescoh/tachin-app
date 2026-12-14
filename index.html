@@ -3,189 +3,248 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
-<title>Basurero Inteligente</title>
+<meta name="theme-color" content="#c2410c">
+<title>Tachín</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root {
-    --bg: #0b1416;
-    --card: #13221f;
-    --line: #22352f;
-    --text: #e8f1ee;
-    --muted: #8fa8a0;
-    --accent: #14b8a6;
-    --accent-dark: #0f766e;
-    --danger: #ef4444;
-    --warn: #f59e0b;
+    --madera: #f2b35b;
+    --madera-2: #e9a54a;
+    --linea: #fff3dc;
+    --naranjo: #ef7f1a;
+    --ladrillo: #993c1d;
+    --cafe: #5a2a0e;
+    --crema: #fff8ec;
+    --marcador: #1f1f1f;
+    --digito: #ffb020;
+    --rojo: #d32f2f;
+    --verde: #2e7d32;
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  body { min-height: 100vh; padding: 16px 16px 32px; max-width: 480px; margin: 0 auto; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; color: var(--cafe);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(circle at 50% 108%, transparent 0 34%, var(--linea) 34% 34.8%, transparent 35%),
+      repeating-linear-gradient(90deg, var(--madera) 0 46px, var(--madera-2) 46px 48px);
+    background-attachment: fixed;
+  }
+  .app { max-width: 460px; margin: 0 auto; padding: 14px 14px 36px; }
 
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-  header h1 { font-size: 1.2rem; margin: 0; display: flex; align-items: center; gap: 8px; }
-  .pill { font-size: .8rem; padding: 4px 10px; border-radius: 999px; background: #2a1d1d; color: #fca5a5; white-space: nowrap; }
-  .pill.on { background: #123b35; color: #5eead4; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  header img { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 3px 0 var(--ladrillo); }
+  header h1 { margin: 0; font-size: 1.7rem; font-weight: 900; letter-spacing: .5px; color: var(--cafe); flex: 1; }
+  .pill { font-size: .78rem; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    background: var(--crema); color: var(--rojo); border: 2px solid currentColor; }
+  .pill.on { color: var(--verde); }
 
-  button { font: inherit; border: 0; border-radius: 14px; padding: 14px 16px; font-weight: 600;
-    cursor: pointer; transition: transform .08s, opacity .2s; }
-  button:active { transform: scale(.97); }
-  button:disabled { opacity: .35; cursor: not-allowed; }
-  .btn-main { width: 100%; background: var(--accent); color: #042f2b; font-size: 1.05rem; }
-  .btn-main.off { background: #2b3a36; color: var(--text); }
-  .btn-open { background: var(--accent); color: #042f2b; }
-  .btn-close { background: #2b3a36; color: var(--text); }
-  .btn-canasta { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px;
-    background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; font-size: 1.1rem;
-    padding: 12px 16px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(249,115,22,.25); }
-  .btn-canasta svg { width: 44px; height: 44px; flex: none; }
-  .btn-canasta.activo { background: #2b3a36; color: #fdba74; box-shadow: none; border: 2px solid #f97316; }
-  .card.jugando { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249,115,22,.15); }
-  .estado-juego { text-align: center; font-size: .85rem; color: #fdba74; margin: -6px 0 10px; min-height: 1.2em; }
-  .btn-reset { background: transparent; color: var(--accent); border: 1px solid var(--accent-dark); width: 100%; }
+  button { font: inherit; border: 0; cursor: pointer; transition: transform .08s, opacity .2s, box-shadow .08s; }
+  button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 transparent !important; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
 
-  .alert { display: none; margin-top: 14px; padding: 14px 16px; border-radius: 14px;
-    background: #3b1212; border: 1px solid var(--danger); color: #fecaca; font-weight: 600;
-    animation: pulse 1.4s infinite; }
-  .alert.show { display: block; }
-  @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(239,68,68,.15); } }
+  .btn-conectar { width: 100%; padding: 14px; border-radius: 14px; font-weight: 800; font-size: 1.05rem;
+    background: var(--cafe); color: var(--crema); box-shadow: 0 4px 0 #2e1405; }
+  .btn-conectar.off { background: var(--crema); color: var(--cafe); box-shadow: 0 4px 0 #d9b98c; }
 
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-top: 14px; }
-  .card h2 { margin: 0 0 12px; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .alerta { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 14px; font-weight: 800;
+    background: var(--rojo); color: #fff; box-shadow: 0 4px 0 #8e1b1b; animation: latido 1.2s infinite; }
+  .alerta.show { display: block; }
+  @keyframes latido { 50% { transform: scale(1.02); } }
 
-  .lid { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
-  .lid-icon { width: 56px; height: 56px; flex: none; }
-  .lid-icon .tapa { transform-origin: 8px 18px; transition: transform .4s; }
-  .lid-icon.abierta .tapa { transform: rotate(-35deg); }
-  .lid-state { font-size: 1.4rem; font-weight: 700; }
-  .lid-mode { color: var(--muted); font-size: .9rem; margin-top: 2px; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  /* ---------- Marcador ---------- */
+  .marcador { margin-top: 14px; background: var(--marcador); border-radius: 18px; padding: 14px 14px 12px;
+    border: 4px solid #3a3a3a; box-shadow: 0 6px 0 #0f0f0f, inset 0 0 0 2px #000; color: #cfcfcf; position: relative; }
+  .marcador .top { display: flex; justify-content: space-between; align-items: center; font-size: .75rem;
+    letter-spacing: 2px; text-transform: uppercase; color: #9a9a9a; }
+  .led { width: 10px; height: 10px; border-radius: 50%; background: #444; display: inline-block; margin-right: 6px; vertical-align: -1px; }
+  .led.on { background: #ff3b30; box-shadow: 0 0 8px #ff3b30; animation: parpadeo 1s infinite; }
+  @keyframes parpadeo { 50% { opacity: .35; } }
+  .puntos { text-align: center; font-family: "Courier New", ui-monospace, monospace; font-weight: 900;
+    font-size: 6.2rem; line-height: 1; color: var(--digito); margin: 8px 0 4px;
+    text-shadow: 0 0 18px rgba(255,176,32,.45); font-variant-numeric: tabular-nums; }
+  .puntos.bump { animation: bump .4s; }
+  @keyframes bump { 35% { transform: scale(1.18); color: #fff; } }
+  .local { text-align: center; font-size: .8rem; letter-spacing: 3px; color: #9a9a9a; text-transform: uppercase; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .stat { background: #2a2a2a; border-radius: 10px; padding: 8px 4px; text-align: center; }
+  .stat span { display: block; font-size: .68rem; letter-spacing: 1.5px; text-transform: uppercase; color: #8a8a8a; }
+  .stat b { display: block; font-family: "Courier New", ui-monospace, monospace; font-size: 1.35rem; color: #ffd27a; margin-top: 2px; }
+  .stat b.reloj-bajo { color: #ff5a4f; }
+  .frase { text-align: center; min-height: 1.5em; margin-top: 10px; font-weight: 800; color: #fff; font-size: 1.05rem; }
 
-  .score-wrap { position: relative; text-align: center; padding: 6px 0 14px; }
-  .score { font-size: 5rem; font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
-  .score.bump { animation: bump .35s; }
-  @keyframes bump { 40% { transform: scale(1.25); } }
-  .plus { position: absolute; left: 50%; top: 10px; font-size: 1.6rem; font-weight: 800; color: #5eead4;
-    pointer-events: none; animation: rise .9s forwards; }
-  @keyframes rise { from { opacity: 1; transform: translate(30px, 0); } to { opacity: 0; transform: translate(30px, -50px); } }
-  .score-label { color: var(--muted); margin-top: 6px; }
-  .record { display: flex; justify-content: space-between; color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
-  .record b { color: var(--warn); }
-  .msg { text-align: center; color: var(--warn); font-weight: 700; min-height: 1.3em; margin-bottom: 8px; }
+  /* ---------- Juego ---------- */
+  .card { margin-top: 14px; background: var(--crema); border-radius: 18px; padding: 14px;
+    box-shadow: 0 5px 0 #d9b98c; }
+  .card h2 { margin: 0 0 10px; font-size: .8rem; letter-spacing: 2px; text-transform: uppercase; color: var(--ladrillo); }
+  .modos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .modo { padding: 10px 8px; border-radius: 12px; font-weight: 700; background: #f6e4c8; color: var(--cafe); border: 2px solid transparent; }
+  .modo small { display: block; font-weight: 500; font-size: .75rem; opacity: .8; }
+  .modo.sel { border-color: var(--naranjo); background: #ffe2c2; }
+  .btn-cancha { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px;
+    padding: 14px; border-radius: 999px; font-weight: 900; font-size: 1.15rem;
+    background: var(--ladrillo); color: #fff; box-shadow: 0 5px 0 #5e220f; }
+  .btn-cancha svg { width: 38px; height: 38px; flex: none; }
+  .btn-cancha.jugando { background: var(--rojo); box-shadow: 0 5px 0 #8e1b1b; }
+  .btn-cancha.jugando svg { animation: rebote .6s infinite alternate ease-in; }
+  @keyframes rebote { to { transform: translateY(-5px); } }
+  .btn-reset { width: 100%; margin-top: 10px; padding: 11px; border-radius: 12px; font-weight: 700;
+    background: transparent; color: var(--ladrillo); border: 2px dashed #d9a56a; }
 
-  .note { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 18px; line-height: 1.4; }
-  .unsupported { display: none; background: #3a2a0c; border: 1px solid var(--warn); color: #fde68a;
-    padding: 12px 14px; border-radius: 14px; margin-bottom: 14px; font-size: .9rem; }
+  /* ---------- Tapa ---------- */
+  .tapa { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .tapa svg { width: 52px; height: 52px; flex: none; }
+  .tapa .tapita { transform-origin: 9px 17px; transition: transform .4s; }
+  .tapa.abierta .tapita { transform: rotate(-38deg); }
+  .tapa-estado { font-size: 1.3rem; font-weight: 900; }
+  .tapa-modo { font-size: .85rem; color: #8a5a35; }
+  .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-tapa { padding: 12px; border-radius: 12px; font-weight: 800; background: var(--naranjo); color: #fff; box-shadow: 0 4px 0 #b85a0c; }
+  .btn-tapa.sec { background: #f6e4c8; color: var(--cafe); box-shadow: 0 4px 0 #d9b98c; }
+
+  .nota { text-align: center; font-size: .78rem; color: #6b3a17; margin-top: 18px; line-height: 1.45; }
+  .aviso { display: none; background: #fff3cd; color: #7a4b00; border: 2px solid #f0b429; padding: 10px 12px;
+    border-radius: 12px; font-size: .88rem; margin-bottom: 12px; }
+
+  /* ---------- Final del partido ---------- */
+  .final { display: none; position: fixed; inset: 0; background: rgba(20,10,4,.75); z-index: 20;
+    align-items: center; justify-content: center; padding: 24px; }
+  .final.show { display: flex; }
+  .final .caja { background: var(--crema); border-radius: 22px; padding: 22px; text-align: center; width: 100%; max-width: 340px;
+    box-shadow: 0 8px 0 #d9b98c; animation: entra .35s; }
+  @keyframes entra { from { transform: scale(.7); opacity: 0; } }
+  .final h3 { margin: 0; font-size: 1.5rem; font-weight: 900; color: var(--ladrillo); }
+  .final .num { font-family: "Courier New", monospace; font-size: 4.5rem; font-weight: 900; color: var(--naranjo); line-height: 1.1; }
+  .final p { margin: 4px 0 16px; }
+  .final button { width: 100%; padding: 13px; border-radius: 999px; font-weight: 900; background: var(--ladrillo); color: #fff; box-shadow: 0 4px 0 #5e220f; }
+
+  canvas#confeti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 </style>
 </head>
 <body>
+<canvas id="confeti"></canvas>
+<div class="app">
 
-<header>
-  <h1>🗑️ Basurero Inteligente</h1>
-  <span id="pill" class="pill">Desconectado</span>
-</header>
+  <header>
+    <img src="icon-192.png" alt="">
+    <h1>Tachín</h1>
+    <span id="pill" class="pill">Sin conexión</span>
+  </header>
 
-<div id="unsupported" class="unsupported">
-  Este navegador no soporta Bluetooth. Abre la app en <b>Chrome</b> (Android o computador).
-  En iPhone no funciona.
+  <div id="aviso" class="aviso">Este navegador no soporta Bluetooth. Abre Tachín en <b>Chrome</b> (Android o computador). En iPhone no funciona.</div>
+
+  <button id="btnConectar" class="btn-conectar">Conectar a Tachín</button>
+  <div id="alerta" class="alerta">🚨 ¡Tachín está lleno! Vacíalo para poder cerrar la tapa.</div>
+
+  <!-- Marcador -->
+  <section class="marcador">
+    <div class="top"><span><i id="led" class="led"></i><span id="enJuego">En pausa</span></span><span>Tachín</span></div>
+    <div id="puntos" class="puntos">00</div>
+    <div class="local">Encestados</div>
+    <div class="stats">
+      <div class="stat"><span>Récord</span><b id="record">00</b></div>
+      <div class="stat"><span>Reloj</span><b id="reloj">--:--</b></div>
+      <div class="stat"><span>Racha</span><b id="racha">x0</b></div>
+    </div>
+    <div id="frase" class="frase">¡Conéctate y salta a la cancha!</div>
+  </section>
+
+  <!-- Juego -->
+  <section class="card">
+    <h2>Partido</h2>
+    <div class="modos">
+      <button id="modoLibre" class="modo sel">🏀 Libre<small>sin límite de tiempo</small></button>
+      <button id="modo60" class="modo">⏱️ 60 segundos<small>parte desde 0</small></button>
+    </div>
+    <button id="btnCancha" class="btn-cancha" disabled>
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="20" fill="#ef7f1a" stroke="#fff" stroke-width="2.5"/>
+        <path d="M4 24 H44 M24 4 V44 M10 10 Q20 24 10 38 M38 10 Q28 24 38 38" fill="none" stroke="#fff" stroke-width="2.2"/>
+      </svg>
+      <span id="txtCancha">Saltar a la cancha</span>
+    </button>
+    <button id="btnReset" class="btn-reset" disabled>Reiniciar marcador</button>
+  </section>
+
+  <!-- Tapa -->
+  <section class="card">
+    <h2>Tapa</h2>
+    <div id="tapa" class="tapa">
+      <svg viewBox="0 0 52 52" aria-hidden="true">
+        <g fill="none" stroke="#993c1d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 21 L16 45 H36 L39 21 Z" fill="#fff"/>
+          <path d="M22 27 V39 M30 27 V39"/>
+          <g class="tapita"><path d="M8 17 H44"/><path d="M21 17 V12 H31 V17"/></g>
+        </g>
+      </svg>
+      <div>
+        <div id="tapaEstado" class="tapa-estado">—</div>
+        <div id="tapaModo" class="tapa-modo">Conecta a Tachín para ver su estado</div>
+      </div>
+    </div>
+    <div class="fila">
+      <button id="btnAbrir" class="btn-tapa" disabled>Abrir</button>
+      <button id="btnCerrar" class="btn-tapa sec" disabled>Cerrar</button>
+    </div>
+  </section>
+
+  <p class="nota">Funciona en Chrome para Android o computador, con Bluetooth activado.<br>
+  Las alertas llegan mientras Tachín está abierto y conectado.</p>
 </div>
 
-<button id="btnConectar" class="btn-main">Conectar basurero</button>
-
-<div id="alerta" class="alert">⚠️ ¡Basurero lleno! Vacíalo para poder cerrar la tapa.</div>
-
-<section class="card">
-  <h2>Tapa</h2>
-  <div class="lid">
-    <svg id="lidIcon" class="lid-icon" viewBox="0 0 56 56" aria-hidden="true">
-      <g fill="none" stroke="#5eead4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M14 22 L17 48 H39 L42 22 Z"/>
-        <path d="M24 28 V42 M32 28 V42"/>
-        <g class="tapa"><path d="M8 18 H48"/><path d="M23 18 V13 H33 V18"/></g>
-      </g>
-    </svg>
-    <div>
-      <div id="tapaEstado" class="lid-state">—</div>
-      <div id="tapaModo" class="lid-mode">Conecta el basurero para ver su estado</div>
-    </div>
+<!-- Final del partido -->
+<div id="final" class="final">
+  <div class="caja">
+    <h3 id="finalTitulo">¡Final del partido!</h3>
+    <div id="finalNum" class="num">0</div>
+    <p id="finalTexto">encestados</p>
+    <button id="btnFinal">Volver</button>
   </div>
-  <div class="row">
-    <button id="btnAbrir" class="btn-open" disabled>Abrir</button>
-    <button id="btnCerrar" class="btn-close" disabled>Cerrar</button>
-  </div>
-</section>
-
-<section class="card" id="cardJuego">
-  <h2>Juego · ¡Encesta!</h2>
-  <button id="btnCanasta" class="btn-canasta" disabled>
-    <svg viewBox="0 0 48 48" aria-hidden="true">
-      <!-- tablero -->
-      <rect x="9" y="3" width="30" height="18" rx="2" fill="#fff" stroke="#7c2d12" stroke-width="2"/>
-      <rect x="18" y="9" width="12" height="9" fill="none" stroke="#ea580c" stroke-width="2"/>
-      <!-- aro -->
-      <ellipse cx="24" cy="21" rx="10" ry="2.6" fill="none" stroke="#dc2626" stroke-width="3"/>
-      <!-- malla -->
-      <path d="M14.5 22 L18 34 L22 26 L24 36 L26 26 L30 34 L33.5 22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M17 29 H31" stroke="#fff" stroke-width="1.4"/>
-      <!-- balon -->
-      <circle cx="39" cy="39" r="7" fill="#f97316" stroke="#7c2d12" stroke-width="1.6"/>
-      <path d="M32 39 H46 M39 32 V46 M34 34 Q39 39 34 44 M44 34 Q39 39 44 44" fill="none" stroke="#7c2d12" stroke-width="1.2"/>
-    </svg>
-    <span id="txtCanasta">Iniciar modo canasta</span>
-  </button>
-  <div id="estadoJuego" class="estado-juego"></div>
-  <div class="score-wrap" id="scoreWrap">
-    <div id="score" class="score">0</div>
-    <div class="score-label">encestados</div>
-  </div>
-  <div id="msg" class="msg"></div>
-  <div class="record"><span>Récord</span><b id="record">0</b></div>
-  <button id="btnReset" class="btn-reset" disabled>Nuevo juego</button>
-</section>
-
-<p class="note">
-  Requiere Chrome en Android o en computador, con Bluetooth activado.<br>
-  Las alertas llegan mientras la app está abierta y conectada.
-</p>
+</div>
 
 <script>
-// UUID definidos en el codigo de la ESP32 (basurero_v3_ble.ino)
+// UUID definidos en el codigo de la ESP32 (basurero_v4_canasta.ino)
 const SERVICE_UUID = 'b45e0001-7a3c-4c2e-9f1d-2a6b8c3e5d10';
 const CMD_UUID     = 'b45e0002-7a3c-4c2e-9f1d-2a6b8c3e5d10';
 const ESTADO_UUID  = 'b45e0003-7a3c-4c2e-9f1d-2a6b8c3e5d10';
+const DURACION_PARTIDO = 60;     // segundos del modo 60 s
+const VENTANA_RACHA = 6000;      // ms entre encestes para mantener la racha
 
 const $ = id => document.getElementById(id);
+const dos = n => String(n).padStart(2, '0');
 let device = null, cmdChar = null;
 let estado = { enc: 0, tapa: 0, manual: 0, lleno: 0, juego: 0 };
 let primerEstado = true;
+let modo = 'libre';               // 'libre' o '60'
+let inicioPartido = 0, timerReloj = null, finPorTiempo = false, encAlIniciar = 0;
+let racha = 0, ultimoEnceste = 0;
 
-// ---------- Record guardado en el telefono ----------
-function leerRecord() { try { return parseInt(localStorage.getItem('basurero_record')) || 0; } catch (e) { return 0; } }
-function guardarRecord(v) { try { localStorage.setItem('basurero_record', v); } catch (e) {} }
+// ---------- Récord guardado en el teléfono ----------
+function leerRecord() { try { return parseInt(localStorage.getItem('tachin_record')) || 0; } catch (e) { return 0; } }
+function guardarRecord(v) { try { localStorage.setItem('tachin_record', v); } catch (e) {} }
 let record = leerRecord();
-$('record').textContent = record;
+$('record').textContent = dos(record);
 
-// ---------- Compatibilidad ----------
-if (!('bluetooth' in navigator)) {
-  $('unsupported').style.display = 'block';
-  $('btnConectar').disabled = true;
-}
+// ---------- Frases ----------
+const FRASES_ENCESTE = ['¡Adentro! 🏀', '¡Swish!', '¡Qué puntería!', '¡Canasta!', '¡Tachín te lo agradece!', '¡Limpio y al cesto!', '¡Triple! (bueno, casi)'];
+const FRASES_RACHA = ['🔥 ¡En llamas!', '🔥 ¡Imparable!', '🔥 ¡Estás on fire!'];
+const azar = arr => arr[Math.floor(Math.random() * arr.length)];
+function decir(txt) { $('frase').textContent = txt; }
 
-// ---------- Service worker (para instalar la app) ----------
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
+// ---------- Compatibilidad y service worker ----------
+if (!('bluetooth' in navigator)) { $('aviso').style.display = 'block'; $('btnConectar').disabled = true; }
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-// ---------- Conexion Bluetooth ----------
+// ---------- Conexión Bluetooth ----------
 $('btnConectar').addEventListener('click', async () => {
   if (device && device.gatt.connected) { device.gatt.disconnect(); return; }
   pedirPermisoNotificaciones();
+  desbloquearAudio();
   try {
     $('btnConectar').disabled = true;
-    $('btnConectar').textContent = 'Buscando…';
+    $('btnConectar').textContent = 'Buscando a Tachín…';
     device = await navigator.bluetooth.requestDevice({
       filters: [{ name: 'Basurero' }, { services: [SERVICE_UUID] }],
       optionalServices: [SERVICE_UUID]
@@ -201,6 +260,7 @@ $('btnConectar').addEventListener('click', async () => {
     primerEstado = true;
     recibirEstado(await estChar.readValue());
     setConectado(true);
+    decir('¡Listo! Elige un modo y salta a la cancha');
   } catch (err) {
     console.error(err);
     setConectado(false);
@@ -210,24 +270,26 @@ $('btnConectar').addEventListener('click', async () => {
 
 function alDesconectar() {
   cmdChar = null;
+  detenerReloj();
   setConectado(false);
+  decir('Se perdió la conexión con Tachín');
 }
 
 function setConectado(on) {
-  $('pill').textContent = on ? 'Conectado' : 'Desconectado';
+  $('pill').textContent = on ? 'Conectado' : 'Sin conexión';
   $('pill').classList.toggle('on', on);
   $('btnConectar').disabled = !('bluetooth' in navigator);
-  $('btnConectar').textContent = on ? 'Desconectar' : 'Conectar basurero';
+  $('btnConectar').textContent = on ? 'Desconectar' : 'Conectar a Tachín';
   $('btnConectar').classList.toggle('off', on);
   $('btnReset').disabled = !on;
-  $('btnCanasta').disabled = !on;
-  actualizarBotonesTapa();
+  $('btnCancha').disabled = !on;
   if (!on) {
     estado.juego = 0;
     mostrarJuego(false);
     $('tapaEstado').textContent = '—';
-    $('tapaModo').textContent = 'Conecta el basurero para ver su estado';
+    $('tapaModo').textContent = 'Conecta a Tachín para ver su estado';
   }
+  actualizarBotones();
 }
 
 async function enviar(cmd) {
@@ -238,109 +300,215 @@ async function enviar(cmd) {
     else await cmdChar.writeValue(datos);
   } catch (err) {
     console.error(err);
-    alert('No se pudo enviar la orden: ' + err.message);
+    decir('No se pudo enviar la orden. Intenta otra vez.');
   }
 }
 
-// Abrir/Cerrar se desactivan durante el modo canasta; Cerrar tambien si esta lleno.
-function actualizarBotonesTapa() {
-  const on = !!cmdChar;
-  $('btnAbrir').disabled = !on || !!estado.juego;
-  $('btnCerrar').disabled = !on || !!estado.juego || !!estado.lleno;
+function actualizarBotones() {
+  const on = !!cmdChar, jugando = !!estado.juego;
+  $('btnAbrir').disabled = !on || jugando;
+  $('btnCerrar').disabled = !on || jugando || !!estado.lleno;
+  $('modoLibre').disabled = jugando;
+  $('modo60').disabled = jugando;
 }
 
-function mostrarJuego(activo) {
-  $('btnCanasta').classList.toggle('activo', activo);
-  $('cardJuego').classList.toggle('jugando', activo);
-  $('txtCanasta').textContent = activo ? 'Terminar modo canasta' : 'Iniciar modo canasta';
-  $('estadoJuego').textContent = activo ? '🏀 Juego en curso · tapa abierta' : '';
+// ---------- Modos de partido ----------
+function elegirModo(m) {
+  modo = m;
+  $('modoLibre').classList.toggle('sel', m === 'libre');
+  $('modo60').classList.toggle('sel', m === '60');
+  $('reloj').textContent = m === '60' ? '01:00' : '--:--';
+  $('reloj').classList.remove('reloj-bajo');
 }
+$('modoLibre').addEventListener('click', () => elegirModo('libre'));
+$('modo60').addEventListener('click', () => elegirModo('60'));
 
-$('btnCanasta').addEventListener('click', () => enviar(estado.juego ? 'f' : 'j'));
-$('btnAbrir').addEventListener('click', () => enviar('a'));
-$('btnCerrar').addEventListener('click', () => enviar('c'));
-$('btnReset').addEventListener('click', () => {
-  if (confirm('¿Empezar un nuevo juego? El contador vuelve a 0.')) enviar('r');
+$('btnCancha').addEventListener('click', async () => {
+  desbloquearAudio();
+  if (estado.juego) { await enviar('f'); return; }
+  if (modo === '60') await enviar('r');   // el partido de 60 s parte desde 0
+  await enviar('j');
 });
 
-// ---------- Estado que envia la ESP32 ----------
+$('btnReset').addEventListener('click', () => {
+  if (confirm('¿Reiniciar el marcador? Los encestados vuelven a 0.')) { racha = 0; $('racha').textContent = 'x0'; enviar('r'); }
+});
+$('btnAbrir').addEventListener('click', () => enviar('a'));
+$('btnCerrar').addEventListener('click', () => enviar('c'));
+$('btnFinal').addEventListener('click', () => $('final').classList.remove('show'));
+
+function mostrarJuego(activo) {
+  $('btnCancha').classList.toggle('jugando', activo);
+  $('txtCancha').textContent = activo ? 'Terminar partido' : 'Saltar a la cancha';
+  $('led').classList.toggle('on', activo);
+  $('enJuego').textContent = activo ? 'En juego' : 'En pausa';
+}
+
+// ---------- Reloj del partido ----------
+function iniciarReloj() {
+  detenerReloj();
+  inicioPartido = Date.now();
+  finPorTiempo = false;
+  encAlIniciar = estado.enc;
+  racha = 0; $('racha').textContent = 'x0';
+  tic();
+  timerReloj = setInterval(tic, 250);
+}
+
+function tic() {
+  const seg = Math.floor((Date.now() - inicioPartido) / 1000);
+  if (modo === '60') {
+    const resta = Math.max(0, DURACION_PARTIDO - seg);
+    $('reloj').textContent = '00:' + dos(resta);
+    $('reloj').classList.toggle('reloj-bajo', resta <= 10);
+    if (resta <= 10 && resta > 0 && $('reloj').dataset.ultimo != resta) { pitido(); $('reloj').dataset.ultimo = resta; }
+    if (resta === 0 && !finPorTiempo) {
+      finPorTiempo = true;
+      bocina();
+      enviar('f');
+    }
+  } else {
+    $('reloj').textContent = dos(Math.floor(seg / 60)) + ':' + dos(seg % 60);
+  }
+}
+
+function detenerReloj() {
+  if (timerReloj) clearInterval(timerReloj);
+  timerReloj = null;
+}
+
+function mostrarFinal() {
+  const hechos = modo === '60' ? estado.enc : estado.enc - encAlIniciar;
+  $('finalTitulo').textContent = finPorTiempo ? '⏱️ ¡Tiempo!' : '¡Final del partido!';
+  $('finalNum').textContent = Math.max(0, hechos);
+  $('finalTexto').textContent = hechos === 1 ? 'enceste en este partido' : 'encestes en este partido';
+  $('final').classList.add('show');
+  if (hechos > 0) confeti(120);
+}
+
+// ---------- Estado que envía la ESP32 ----------
 function recibirEstado(dataView) {
   let nuevo;
-  try { nuevo = JSON.parse(new TextDecoder().decode(dataView)); }
-  catch (e) { return; }
-
+  try { nuevo = JSON.parse(new TextDecoder().decode(dataView)); } catch (e) { return; }
+  if (nuevo.juego === undefined) nuevo.juego = 0;
   const anterior = estado;
   estado = nuevo;
 
   // Tapa
   $('tapaEstado').textContent = nuevo.tapa ? 'Abierta' : 'Cerrada';
-  $('lidIcon').classList.toggle('abierta', !!nuevo.tapa);
-  $('tapaModo').textContent = nuevo.lleno ? 'Bloqueada abierta: basurero lleno'
-    : nuevo.juego ? 'Modo canasta · abierta para jugar'
+  $('tapa').classList.toggle('abierta', !!nuevo.tapa);
+  $('tapaModo').textContent = nuevo.lleno ? 'Bloqueada abierta: Tachín está lleno'
+    : nuevo.juego ? 'Abierta para el partido'
     : nuevo.manual ? 'Modo manual · se cierra sola en 10 min'
-    : 'Modo automático · sensor de proximidad';
-  actualizarBotonesTapa();
-  mostrarJuego(!!nuevo.juego);
+    : 'Automática · se abre al acercarte';
 
-  // Contador
-  $('score').textContent = nuevo.enc;
+  // Inicio y fin de partido
+  if (!primerEstado && nuevo.juego && !anterior.juego) { iniciarReloj(); decir('¡A jugar! 🏀'); silbato(); }
+  if (primerEstado && nuevo.juego) iniciarReloj();
+  if (!primerEstado && !nuevo.juego && anterior.juego) { detenerReloj(); if (!finPorTiempo) bocina(); mostrarFinal(); decir('Partido terminado'); }
+  mostrarJuego(!!nuevo.juego);
+  actualizarBotones();
+
+  // Marcador
+  $('puntos').textContent = dos(nuevo.enc);
   if (!primerEstado && nuevo.enc > anterior.enc) celebrarEnceste(nuevo.enc);
-  if (nuevo.enc === 0 && anterior.enc > 0) $('msg').textContent = '';
+  if (nuevo.enc === 0 && anterior.enc > 0) { racha = 0; $('racha').textContent = 'x0'; }
   if (nuevo.enc > record) {
-    record = nuevo.enc;
-    guardarRecord(record);
-    $('record').textContent = record;
-    if (!primerEstado) $('msg').textContent = '🏆 ¡Nuevo récord!';
+    const habiaRecord = record > 0;
+    record = nuevo.enc; guardarRecord(record);
+    $('record').textContent = dos(record);
+    if (!primerEstado && habiaRecord) { decir('🏆 ¡Nuevo récord!'); fanfarria(); confeti(160); }
   }
 
   // Lleno
   $('alerta').classList.toggle('show', !!nuevo.lleno);
   if (nuevo.lleno && (!anterior.lleno || primerEstado)) avisarLleno();
+  if (!nuevo.lleno && anterior.lleno && !primerEstado) decir('¡Gracias! Tachín quedó vacío ✨');
 
   primerEstado = false;
 }
 
 function celebrarEnceste(total) {
-  const s = $('score');
-  s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump');
-  const p = document.createElement('div');
-  p.className = 'plus'; p.textContent = '+1';
-  $('scoreWrap').appendChild(p);
-  setTimeout(() => p.remove(), 900);
-  if (record >= total) $('msg').textContent = '¡Encestado!';
-  if (navigator.vibrate) navigator.vibrate(60);
-  sonido(880, 0.12);
+  const ahora = Date.now();
+  racha = (ahora - ultimoEnceste <= VENTANA_RACHA) ? racha + 1 : 1;
+  ultimoEnceste = ahora;
+  $('racha').textContent = 'x' + racha;
+  const p = $('puntos');
+  p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump');
+  decir(racha >= 3 ? azar(FRASES_RACHA) + ' x' + racha : azar(FRASES_ENCESTE));
+  if (navigator.vibrate) navigator.vibrate(racha >= 3 ? [60, 40, 60] : 60);
+  swish();
+  confeti(racha >= 3 ? 90 : 45);
 }
 
 function avisarLleno() {
   if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
-  sonido(440, 0.4);
+  alarma();
+  decir('🚨 ¡Tachín está lleno!');
   if ('Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.ready.then(reg =>
-      reg.showNotification('Basurero lleno', {
-        body: 'El basurero está lleno. Vacíalo para poder cerrar la tapa.',
-        icon: 'icon-192.png', tag: 'basurero-lleno'
-      })).catch(() => {});
+    navigator.serviceWorker.ready.then(reg => reg.showNotification('Tachín está lleno', {
+      body: 'Vacía el basurero para poder cerrar la tapa.', icon: 'icon-192.png', tag: 'tachin-lleno'
+    })).catch(() => {});
   }
 }
 
 function pedirPermisoNotificaciones() {
-  if ('Notification' in window && Notification.permission === 'default') {
-    Notification.requestPermission().catch(() => {});
-  }
+  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
 }
 
-let audioCtx = null;
-function sonido(freq, dur) {
+// ---------- Sonidos (generados, sin archivos) ----------
+let ctx = null;
+function desbloquearAudio() {
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) {}
+}
+function tono(freq, dur, tipo = 'sine', vol = .2, cuando = 0, hasta = null) {
+  if (!ctx) return;
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.frequency.value = freq; o.type = 'sine';
-    g.gain.setValueAtTime(0.2, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime + dur);
+    const t = ctx.currentTime + cuando;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(freq, t);
+    if (hasta) o.frequency.exponentialRampToValueAtTime(hasta, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur);
   } catch (e) {}
+}
+function swish()    { tono(500, .18, 'sine', .18, 0, 1400); tono(1300, .12, 'triangle', .12, .1); }
+function pitido()   { tono(1000, .08, 'square', .06); }
+function silbato()  { tono(2200, .12, 'square', .08); tono(2200, .35, 'square', .08, .18); }
+function bocina()   { tono(160, .9, 'sawtooth', .22); tono(240, .9, 'sawtooth', .15); }
+function alarma()   { [0, .25, .5].forEach(t => tono(880, .18, 'square', .1, t)); }
+function fanfarria(){ [523, 659, 784, 1047].forEach((f, i) => tono(f, .22, 'triangle', .16, i * .12)); }
+
+// ---------- Confeti ----------
+const cv = $('confeti'), cx = cv.getContext('2d');
+let piezas = [], animando = false;
+function ajustar() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+addEventListener('resize', ajustar); ajustar();
+function confeti(n) {
+  const colores = ['#ef7f1a', '#ffb020', '#ffffff', '#993c1d', '#d32f2f'];
+  const W = cv.width, d = devicePixelRatio;
+  for (let i = 0; i < n; i++) piezas.push({
+    x: W / 2 + (Math.random() - .5) * W * .4, y: cv.height * .35,
+    vx: (Math.random() - .5) * 14 * d, vy: (-Math.random() * 14 - 4) * d,
+    r: (Math.random() * 5 + 3) * d, c: colores[i % colores.length],
+    rot: Math.random() * 6, vr: (Math.random() - .5) * .3, vida: 90 + Math.random() * 40
+  });
+  if (!animando) { animando = true; requestAnimationFrame(cuadro); }
+}
+function cuadro() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  const d = devicePixelRatio;
+  piezas = piezas.filter(p => p.vida > 0 && p.y < cv.height + 40);
+  for (const p of piezas) {
+    p.vy += .45 * d; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.vida--;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
+    cx.fillStyle = p.c; cx.globalAlpha = Math.min(1, p.vida / 30);
+    cx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+    cx.restore();
+  }
+  if (piezas.length) requestAnimationFrame(cuadro);
+  else { animando = false; cx.clearRect(0, 0, cv.width, cv.height); }
 }
 </script>
 </body>
